@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="main-header">
+        <div class="logo">AI</div>
+        <h1>AI Resume Analyzer</h1>
+        <p>Smart Resume Analysis & Career Insights</p>
+        <span class="header-tag">Your Career. Your Future.</span>
+    </header>
+
+    <div class="card">
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <h2>Analyze Your Resume</h2>
+            <p class="subtitle">
+                Upload your resume and compare it with your dream job.
+            </p>
+
+            <label>Upload Resume (PDF)</label>
+
+            <input type="file"
+                   name="resume"
+                   accept=".pdf"
+                   required>
+
+            <label>Job Description</label>
+
+            <textarea name="job_description"
+                      placeholder="Paste the job description here..."
+                      required></textarea>
+
+            <button type="submit">
+                Analyze My Resume →
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if results %}
+
+        <div class="results">
+
+            <div class="section-heading">
+                <h2>Analysis Dashboard</h2>
+                <p>Your resume analysis is ready!</p>
+            </div>
+
+<!-- Skills Overview -->
+
+<h3 class="section-title">Skills Overview</h3>
+
+<div class="overview-grid">
+
+    <div class="overview-box">
+        <h2>{{ results.resume_skills|length }}</h2>
+        <p>Skills Found</p>
+    </div>
+
+    <div class="overview-box green-box">
+        <h2>{{ results.matched_skills|length }}</h2>
+        <p>Matched Skills</p>
+    </div>
+
+    <div class="overview-box red-box">
+        <h2>{{ results.missing_skills|length }}</h2>
+        <p>Missing Skills</p>
+    </div>
+
+</div>
+
+<!-- Skill Gap Analysis -->
+
+{% set total_required = results.matched_skills|length + results.missing_skills|length %}
+{% set match_percentage = (results.matched_skills|length / total_required * 100) if total_required > 0 else 0 %}
+{% set missing_percentage = 100 - match_percentage %}
+
+<div class="skill-gap-card">
+
+    <h3>Skill Gap Analysis</h3>
+
+    <p class="skill-gap-subtitle">
+        Your skills compared with the job requirements
+    </p>
+
+    <div class="skill-gap-label">
+        <span>Matched Skills</span>
+        <strong>{{ results.matched_skills|length }}</strong>
+    </div>
+
+    <div class="skill-gap-track">
+        <div class="skill-gap-matched"
+             style="width: {{ match_percentage }}%;">
+        </div>
+    </div>
+
+    <div class="skill-gap-label">
+        <span>Missing Skills</span>
+        <strong>{{ results.missing_skills|length }}</strong>
+    </div>
+
+    <div class="skill-gap-track">
+        <div class="skill-gap-missing"
+             style="width: {{ missing_percentage }}%;">
+        </div>
+    </div>
+
+    <div class="skill-gap-result">
+        <span>Overall Skill Match</span>
+        <strong>{{ "%.0f"|format(match_percentage) }}%</strong>
+    </div>
+
+</div>
+
+
+            <!-- Resume Score -->
+
+            <div class="score-card">
+
+                <h3>Resume Match Score</h3>
+
+                <div class="score-circle
+    {% if results.score >= 75 %}
+        score-excellent
+    {% elif results.score >= 50 %}
+        score-average
+    {% else %}
+        score-poor
+    {% endif %}"
+    style="--score: {{ results.score | int }};">
+
+                    <div class="score-inner">
+                         <span>{{ results.score | int }}%</span>
+                        <small>Match Score</small>
+                    </div>
+
+                </div>
+
+                <p>
+                    {% if results.score >= 75 %}
+                        Excellent! Your resume is a strong match.
+                    {% elif results.score >= 50 %}
+                        Good progress! Improve your missing skills.
+                    {% else %}
+                        Keep improving! Work on the required skills.
+                    {% endif %}
+                </p>
+
+            </div>
+
+<!-- Resume Strength Analysis -->
+
+<div class="strength-card">
+
+    <h3>Resume Strength Analysis</h3>
+
+    {% if results.score >= 75 %}
+
+        <div class="strength-status strong">
+            <span>✓ Strong Resume</span>
+        </div>
+
+        <p>Your resume is a strong match for this job.
+           You have covered most of the required skills.</p>
+
+    {% elif results.score >= 50 %}
+
+        <div class="strength-status average">
+            <span>! Average Resume</span>
+        </div>
+
+        <p>Your resume has a moderate match.
+           Improve your missing skills to increase your score.</p>
+
+    {% else %}
+
+        <div class="strength-status weak">
+            <span>↗ Needs Improvement</span>
+        </div>
+
+        <p>Your resume needs improvement.
+           Focus on the missing skills and update your resume
+           with relevant projects and experience.</p>
+
+    {% endif %}
+
+</div>
+
+
+
+<!-- Skill Match Percentage -->
+
+<div class="skill-match-card">
+
+    <h3>Skill Match Percentage</h3>
+
+    {% set total_skills = results.resume_skills|length %}
+    {% set matched_count = results.matched_skills|length %}
+
+    {% if total_skills > 0 %}
+        {% set skill_percentage = (matched_count / total_skills * 100)|round|int %}
+    {% else %}
+        {% set skill_percentage = 0 %}
+    {% endif %}
+
+    <div class="skill-match-info">
+        <span>Overall Skill Match</span>
+        <strong>{{ skill_percentage }}%</strong>
+    </div>
+
+    <div class="skill-progress">
+        <div class="skill-progress-fill"
+             style="width: {{ skill_percentage }}%;">
+        </div>
+    </div>
+
+    <p>
+        You matched {{ matched_count }} out of
+        {{ total_skills }} skills found in your resume.
+    </p>
+
+</div>
+
+
+
+
+
+
+           
+
+            
+
+            <!-- Resume Skills -->
+
+            <div class="skill-section">
+                <h3>Skills Found in Your Resume</h3>
+
+                <div class="skills">
+                    {% for skill in results.resume_skills %}
+                        <span class="skill">{{ skill }}</span>
+                    {% else %}
+                        <p>No recognized skills found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Matched Skills -->
+
+            <div class="skill-section">
+                <h3>✓ Matched Skills</h3>
+
+                <div class="skills">
+                    {% for skill in results.matched_skills %}
+                        <span class="matched">{{ skill }}</span>
+                    {% else %}
+                        <p>No matching skills found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Missing Skills -->
+
+            <div class="skill-section">
+                <h3>✕ Missing Skills</h3>
+
+                <div class="skills">
+                    {% for skill in results.missing_skills %}
+                        <span class="missing">{{ skill }}</span>
+                    {% else %}
+                        <p>No missing recognized skills!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+<!-- Job Readiness Analysis -->
+
+<div class="readiness-card">
+
+    <h3>🚀 Job Readiness Analysis</h3>
+
+    {% if results.score >= 75 %}
+
+        <div class="readiness-status ready">
+            Job Ready
+        </div>
+
+        <p>
+            Your resume shows a strong match with the job requirements.
+            Prepare for technical interviews and keep improving your skills.
+        </p>
+
+    {% elif results.score >= 50 %}
+
+        <div class="readiness-status moderate">
+            Almost Ready
+        </div>
+
+        <p>
+            You have a good foundation, but need to improve some
+            technical skills before applying.
+        </p>
+
+    {% else %}
+
+        <div class="readiness-status improve">
+            Preparation Required
+        </div>
+
+        <p>
+            Build your technical skills and practical project experience
+            before applying for this role.
+        </p>
+
+    {% endif %}
+
+    <div class="readiness-details">
+
+        <h4>1. Skills to Improve</h4>
+
+        {% if results.missing_skills %}
+            <ul>
+                {% for skill in results.missing_skills %}
+                    <li>Learn and practice {{ skill }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No missing recognized skills found.</p>
+        {% endif %}
+
+        <h4>2. Recommended Practical Projects</h4>
+
+        <ul>
+            <li>Build a Python-based web application using Flask.</li>
+            <li>Create a database management project using SQL.</li>
+            <li>Develop a project using Data Structures and Algorithms.</li>
+        </ul>
+
+        <h4>3. Placement Preparation</h4>
+
+        <ul>
+            <li>Practice Python programming questions.</li>
+            <li>Revise Object-Oriented Programming concepts.</li>
+            <li>Practice Data Structures and Algorithms.</li>
+            <li>Prepare technical and HR interview questions.</li>
+            <li>Learn Git and GitHub basics.</li>
+        </ul>
+
+    </div>
+</div>
+
+
+            <!-- Recommendations -->
+
+            <div class="recommendations">
+                <h3>Career Improvement Recommendations</h3>
+
+                {% if results.missing_skills %}
+
+                    <p>Focus on developing these skills:</p>
+
+                    <ul>
+                        {% for skill in results.missing_skills %}
+                            <li>{{ skill }}</li>
+                        {% endfor %}
+                    </ul>
+
+                {% else %}
+
+                    <p>
+                        Your resume contains all recognized skills
+                        from this job description. Keep building
+                        your practical experience!
+                    </p>
+
+                {% endif %}
+            </div>
+
+            <!-- AI Suggestions -->
+
+            <div class="ai-suggestions">
+
+                <h3>AI-Powered Resume Suggestions</h3>
+
+                <div class="ai-content">
+
+                    {% if results.ai_suggestions %}
+                        <pre>{{ results.ai_suggestions }}</pre>
+                    {% else %}
+                        <p>No suggestions available.</p>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="note">
+                Note: This score is based on recognized skill
+                keywords. It does not guarantee interview selection.
+            </div>
+
+            <a href="{{ url_for('download_pdf') }}"
+               class="download-btn">
+                ↓ Download PDF Report
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <footer>
+        <p>AI Resume Analyzer | Built with Python & Flask</p>
+        <p>Smart Technology for Smarter Careers</p>
+    </footer>
+
+</div>
+
+</body>
+</html>
+
+
+
