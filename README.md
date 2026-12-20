@@ -1,4 +1,5 @@
 # AI Resume Analyzer
+![AI Resume Analyzer Dashboard](screenshots/dashboard.png)
 
 An AI-powered Resume Analyzer built using Python and Flask. This application analyzes resumes, compares skills with job descriptions, identifies missing skills, and generates downloadable PDF reports.
 
